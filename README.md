@@ -93,7 +93,7 @@ To utilize ml-vRtool for verifying machine learning models in R, follow these st
        1       5.1          3.5         1.4          0.2     setosa
 
        ```
-     - `epsilon_value`: User-defined value used to verify the ε-robustness of the provided reference input.
+     - `epsilon`: User-defined perturbation bound used to verify the ε-robustness of the provided reference input.
 
       **Random Forest:**
 
@@ -133,6 +133,7 @@ To utilize ml-vRtool for verifying machine learning models in R, follow these st
        ```R
        use_virtualenv("r-keras")
        ```
+       Ensure that this environment has TensorFlow and Keras installed.
 
      2. Install the required Python packages in the activated environment:
 
@@ -146,7 +147,9 @@ To utilize ml-vRtool for verifying machine learning models in R, follow these st
       The Marabou integration currently supports Linux and macOS, as described in the project documentation.
        
    - **Verifying Neural Network Models**:
-     - To call Marabou from `nn_solvers` directory, run:
+   
+      To run the neural network verification solver, use:
+
        ```R
        source("nn_solvers/nn_solver.R")
        marabou_solver_r(model, epsilon, image, correct_class)
