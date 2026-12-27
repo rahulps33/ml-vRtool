@@ -1,8 +1,11 @@
 # ml-vRtool
-### Verification tool for machine learning models in R
-**Master's Thesis** - TU Dortmund University 
+### Verification Tool for Machine Learning Models in R
 
-ml-vRtool is a dedicated machine learning model verification tool designed specifically for R users. It aims to bridge the accessibility gap by providing robust verification capabilities across various machine learning models. The tool focuses on verifying the robustness property, particularly $\varepsilon$-robustness, employing deductive verification techniques.
+**Master's Thesis – TU Dortmund University**
+
+ml-vRtool is an R-oriented tool for verifying the robustness of machine learning classification models. It focuses on **ε-robustness**, which checks whether a model's prediction remains unchanged when its input is subjected to small perturbations within a specified ε-bound.
+
+The tool bridges the gap between machine learning development in R and formal verification techniques by integrating SMT-based verification methods. It supports decision trees, random forests, linear support vector machines, and neural networks through dedicated solver integrations.
 
 ## Overview
 There's a critical need for accessible and comprehensive machine learning model verification tools, especially for R-using researchers. Existing verification techniques, largely implemented in Python and C++, often have limitations in accessibility and scope, particularly beyond neural networks. Our work addresses this gap by introducing a tool specifically tailored for R users, offering robust verification capabilities across diverse machine learning models.
@@ -10,30 +13,24 @@ There's a critical need for accessible and comprehensive machine learning model 
 
 ## Verification Approach
 
-The core focus of ml-vRtool lies in verifying the robustness property, specifically targeting $\varepsilon$-robustness. This is achieved through the application of deductive verification techniques. Machine learning models are encoded in conjunction with the negation of the intended robustness property, establishing constraints within theories of linear real arithmetic. This approach effectively reduces the verification problem into a constraint satisfiability problem. To tackle this, ml-vRtool leverages satisfiability modulo theories (SMT) solvers. To address this satisfiability problem, ml-vRtool employs powerful SMT solvers.
+The core focus of ml-vRtool lies in verifying the robustness property, specifically targeting ε-robustness. This is achieved through the application of deductive verification techniques. Machine learning models are encoded in conjunction with the negation of the intended robustness property, establishing constraints within theories of linear real arithmetic. This approach effectively reduces the verification problem into a constraint satisfiability problem. To address this, ml-vRtool leverages satisfiability modulo theories (SMT) solvers.
 
 - **Z3 Theorem Prover:** An SMT solver integrated and tailored within ml-vRtool to handle the verification of machine learning models. 
 
 - **Marabou Integration for Neural Networks:** For neural network models, ml-vRtool converts them into the ONNX (Open Neural Network Exchange) format. This standard format enables compatibility with various state-of-the-art verification tools. Marabou, an SMT-based tool specialized in verifying neural network models, is integrated within ml-vRtool to effectively handle and verify these complex models.
 
-By employing these solvers, ml-vRtool offers a robust means to verify the $\varepsilon$-robustness property across a range of machine learning models supported by the tool.
+By employing these solvers, ml-vRtool offers a robust means to verify the ε-robustness property across a range of machine learning models supported by the tool.
 
 ## Supported Machine Learning (ML) Models and Libraries
 ml-vRtool provides support for various machine learning classification models using specific libraries in R:
 
-- **Decision Tree**
-    - Supported Library: `rpart`
-
-- **Random Forest**
-    - Supported Library: `randomForest`
-
-- **Support Vector Machine (SVM)**
-  - Linear Binary SVM
-  - Linear Multiclass SVM
-    - Supported Library: `Kernlab`
-
-- **Neural Networks (NN)**
-    - Supported Library: `keras`
+| Model | R Library | Verification Tool |
+|---|---|---|
+| Decision Tree | `rpart` | Z3 |
+| Random Forest | `randomForest` | Z3 |
+| Binary Linear SVM | `kernlab` | Z3 |
+| Multiclass Linear SVM | `kernlab` | Z3 |
+| Neural Network | `keras` | Marabou |
 
 ## Usage
 
@@ -49,22 +46,43 @@ To utilize ml-vRtool for verifying machine learning models in R, follow these st
    - Alternatively, double-click on `ml-vRtool.Rproj` to open it with RStudio.
 
 3. **Example Usage**:
+
    For a detailed example of how to use ml-vRtool, refer to the `example.R` file in this repository. Here's a brief overview:
 
-   - **Installing Requirements for ML Solvers**:
-     Run the following command in R to install requirements for ML solvers:
-     ```R
-     source("requirements/requirements_ml.R")
-     ```
+    - **Installing Requirements for ML Solvers**:
+
+      The required R packages and Python dependencies for decision tree, random forest, and SVM verification can be installed by running:
+
+      ```R
+      source("requirements/requirements_ml.R")
+      ```
+
+      This script installs the required R packages and creates a Python virtual environment with the dependencies needed for Z3-based verification.
+
+      **R packages:**
+      - `rpart.plot`
+      - `reticulate`
+      - `inTrees`
+      - `caTools`
+      - `randomForest`
+      - `kernlab`
+
+      **Python packages:**
+      - `z3-solver`
+      - `numpy`
+      - `pandas`
 
    - **Verifying ML Models**:
+
      For decision tree, random forests, and SVM models, utilize the solver scripts provided in the `ml_solvers` directory as exemplified in the `example.R` file.
-     For instance, for a decision tree model:
+
+     **Decision Tree:**
+
      ```R
      # Run the decision tree solver code
      source("ml_solvers/dt_solver.R")
      # Call the function for decision tree solver
-     dt_solver_r(model, ref_input, epsilon_value)
+     dt_solver_r(model, ref_input, epsilon)
      ```
      Parameters:
      - `model`: Corresponding trained machine learning model
@@ -75,33 +93,81 @@ To utilize ml-vRtool for verifying machine learning models in R, follow these st
        1       5.1          3.5         1.4          0.2     setosa
 
        ```
-     - `epsilon_value`: User-defined value used to verify the $\varepsilon$-robustness of the provided reference input.
+     - `epsilon_value`: User-defined value used to verify the ε-robustness of the provided reference input.
+
+      **Random Forest:**
+
+      ```R
+      source("ml_solvers/rf_solver.R")
+      rf_solver_r(model, ref_input, epsilon)
+      ```
+      
+      **Binary SVM:**
+
+      ```R
+      source("ml_solvers/svm_solver.R")
+      svmbin_solver_r(model, ref_input, epsilon)
+      ```
+
+      **Multiclass SVM:**
+
+      ```R
+      source("ml_solvers/svm_solver.R")
+      svm_solver_r(model, ref_input, epsilon)
+      ```
+
+      **Parameters:**
+
+      - `model`: Trained SVM classification model created using the `kernlab` package.
+      - `ref_input`: A one-row dataframe containing the reference input and its corresponding class label.
+      - `epsilon`: User-defined perturbation bound used to verify the ε-robustness of the reference input.
+
+      **Note:** The binary SVM solver is used for binary classification, while the multiclass SVM solver supports multiclass classification.
 
    - **Installing Requirements for NN Solvers**:
-     Marabou tool integrated here supports Linux or MacOS for verifying neural network models. Follow these steps:
-     - Activate the virtual environment used for training your neural network model. For example, if the environment is "r-keras", use:
+     
+     Neural network verification requires additional dependencies beyond those used for Z3-based verification.
+
+     1. Activate the Python environment that will be used for neural network model conversion and verification. For example:
+
        ```R
        use_virtualenv("r-keras")
        ```
-     - Install required Python packages to convert the neural network model to ONNX format:
+
+     2. Install the required Python packages in the activated environment:
+
        ```R
        py_install(c("onnx", "tf2onnx", "h5py", "onnxruntime"))
        ```
-     - Install Marabou tool in this environment. Instructions are available in their GitHub repository: [Marabou](https://github.com/NeuralNetworkVerification/Marabou)
+      3. Install Marabou by following the instructions in the official [Marabou repository](https://github.com/NeuralNetworkVerification/Marabou).
+
+      **Note:** Ensure that the Python environment configured through `reticulate` is the same environment used by the neural network conversion and verification scripts. The neural network dependencies are not installed by `requirements/requirements_ml.R`.
+
+      The Marabou integration currently supports Linux and macOS, as described in the project documentation.
        
    - **Verifying Neural Network Models**:
      - To call Marabou from `nn_solvers` directory, run:
        ```R
        source("nn_solvers/nn_solver.R")
-       marabou_solver_r(model, epsilon, ref_input, class)
+       marabou_solver_r(model, epsilon, image, correct_class)
        ```
-       For neural network models, different considerations apply compared to other models. Ensure the input matches the model's expected shape, especially when dealing with        images.
 
+       For neural network models, different considerations apply compared to other models. Ensure that the input matches the model's expected shape, especially when dealing with images. For example, an MNIST image should match the input dimensions expected by the trained model (typically 28 × 28 pixels).
 
-       Parameters:
-       - `model` and `epsilon`: Trained neural network model and epsilon value for verifying $\varepsilon$-robustness of the provided reference input.
-       - `ref_input` and `class`: Reference input and its corresponding class for neural network models. If dealing with images, ensure the input image matches the model's 
-       expected input shape (e.g., 28x28 for MNIST).
+      **Parameters:**
+        - `model`: Trained Keras neural network model.
+        - `epsilon`: User-defined perturbation bound for verifying ε-robustness.
+        - `image`: Reference input supplied to the neural network. Ensure it matches the model's expected input shape.
+        - `correct_class`: Class label corresponding to the reference input.
+
+## Thesis and Research Documentation
+
+This project was developed as part of my Master's thesis in Data Science at TU Dortmund University.
+
+The following documents provide further details about the research, theoretical foundations, verification techniques, implementation, and experimental results.
+
+- **Master's Thesis:** [Verification of Machine Learning Methods and Neural Networks in R](docs/masters_thesis.pdf)
+- **Thesis Presentation:** [View Presentation](docs/thesis_presentation.pdf)
 
 ## Contribution
 
